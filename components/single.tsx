@@ -2,7 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import Brand from "@/components/ui/brand";
 import { aboutContent } from "@/lib/content/about";
-import { getPublishedBranches, getPublishedReviews } from "@/lib/queries";
+import { BRANCH_OPENING_HOURS } from "@/lib/content/branches";
+import {
+  getCategories,
+  getPublishedBranches,
+  getPublishedReviews,
+} from "@/lib/queries";
 import { getImageUrl } from "@/lib/utils";
 
 export const metadata = {
@@ -12,9 +17,10 @@ export const metadata = {
 };
 
 export default async function SinglePageHome() {
-  const [branches, reviews] = await Promise.all([
+  const [branches, reviews, categories] = await Promise.all([
     getPublishedBranches(),
     getPublishedReviews(),
+    getCategories(),
   ]);
   const flagship =
     branches.find((branch) => /head|flagship/i.test(branch.name)) || branches[0];
@@ -125,7 +131,7 @@ export default async function SinglePageHome() {
                       Address
                     </p>
                     <p className="mt-3 text-base text-brand-charcoal">
-                      {flagship?.address || "12 Royal Avenue, Victoria Island, Benin City, Edo State, Nigeria"}
+                      {flagship?.address || "Address unavailable"}
                     </p>
                   </div>
                   <div>
@@ -133,7 +139,7 @@ export default async function SinglePageHome() {
                       Opening Hours
                     </p>
                     <p className="mt-3 text-base text-brand-charcoal">
-                      Mon–Sat 9am–7pm
+                      {BRANCH_OPENING_HOURS}
                     </p>
                   </div>
                   <div>
@@ -146,7 +152,7 @@ export default async function SinglePageHome() {
                           Phone: <a href={`tel:${flagship.phone}`} className="underline decoration-brand-primary/50">{flagship.phone}</a>
                         </p>
                       ) : (
-                        <p>Phone: +234 801 234 5678</p>
+                        <p>Phone: unavailable</p>
                       )}
                       {flagship?.email ? (
                         <p>
@@ -196,17 +202,13 @@ export default async function SinglePageHome() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-3">
-              {[
-                { label: "Women’s Collection", href: "/collections" },
-                { label: "Men’s Collection", href: "/collections" },
-                { label: "Accessories", href: "/collections" },
-              ].map((item) => (
+              {categories.map((category) => (
                 <Link
-                  key={item.label}
-                  href={item.href}
+                  key={category.id}
+                  href="/collections"
                   className="rounded-[1.75rem] border border-brand-border bg-white/90 px-6 py-5 text-center text-sm font-semibold uppercase tracking-[0.25em] text-brand-charcoal transition hover:border-brand-charcoal/20 hover:bg-white"
                 >
-                  {item.label}
+                  {category.name}
                 </Link>
               ))}
             </div>
@@ -238,12 +240,33 @@ export default async function SinglePageHome() {
                           <h4 className="font-heading text-lg font-light uppercase tracking-[0.12em] text-brand-charcoal">
                             {branch.name}
                           </h4>
-                          <p className="mt-2 text-sm text-brand-muted">{branch.address || "Address available on request"}</p>
                         </div>
                         {isFlagship ? (
                           <span className="ml-3 rounded-full bg-brand-primary/10 px-3 py-1 text-xs uppercase tracking-wider text-brand-primary">Flagship</span>
                         ) : null}
                       </div>
+                      <dl className="mt-3 space-y-2 text-sm text-brand-muted">
+                        <div>
+                          <dt className="font-semibold text-brand-charcoal">Address</dt>
+                          <dd>{branch.address || "Address unavailable"}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-brand-charcoal">Opening Hours</dt>
+                          <dd>{BRANCH_OPENING_HOURS}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-brand-charcoal">Phone</dt>
+                          <dd>
+                            {branch.phone ? (
+                              <a href={`tel:${branch.phone}`} className="underline decoration-brand-primary/50">
+                                {branch.phone}
+                              </a>
+                            ) : (
+                              "Phone number unavailable"
+                            )}
+                          </dd>
+                        </div>
+                      </dl>
                       <div className="mt-4 flex gap-3">
                         <a
                           href={branch.mapEmbedUrl ?? (branch.latitude != null && branch.longitude != null ? `https://www.google.com/maps/search/?api=1&query=${branch.latitude},${branch.longitude}` : "/locations")}

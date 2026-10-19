@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Brand from "@/components/ui/brand";
+import { BRANCH_OPENING_HOURS } from "@/lib/content/branches";
 import { getPublishedBranches } from "@/lib/queries";
 import { getImageUrl } from "@/lib/utils";
 
@@ -120,7 +121,7 @@ export default async function FlagShipPage() {
                       Address
                     </p>
                     <p className="mt-3 text-base text-brand-charcoal">
-                      {flagship?.address || "12 Royal Avenue, Victoria Island, Benin City, Edo State, Nigeria"}
+                      {flagship?.address || "Address unavailable"}
                     </p>
                   </div>
                   <div>
@@ -128,7 +129,7 @@ export default async function FlagShipPage() {
                       Opening Hours
                     </p>
                     <p className="mt-3 text-base text-brand-charcoal">
-                      Mon–Sat 9am–7pm
+                      {BRANCH_OPENING_HOURS}
                     </p>
                   </div>
                   <div>
@@ -141,7 +142,7 @@ export default async function FlagShipPage() {
                           Phone: <a href={`tel:${flagship.phone}`} className="underline decoration-brand-primary/50">{flagship.phone}</a>
                         </p>
                       ) : (
-                        <p>Phone: +234 801 234 5678</p>
+                        <p>Phone: unavailable</p>
                       )}
                       {flagship?.email ? (
                         <p>

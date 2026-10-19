@@ -145,7 +145,7 @@ async function main() {
     data: [
       {
         name: "VivLaViv Head Office",
-        address: "1st Ugbor, Benin City, Edo State, Nigeria",
+        address: "11A 1st Ugbor, Benin City, Edo State, Nigeria",
         phone: "+234 813 106 4022",
         email: "vivlaviv13@gmail.com",
         latitude: 6.2990255,
