@@ -107,39 +107,39 @@ function getInstagramSeedData(): InstagramSeedRef[] {
 }
 
 async function main() {
-  await prisma.collectionItem.deleteMany();
-  await prisma.category.deleteMany();
+  // await prisma.collectionItem.deleteMany();
+  // await prisma.category.deleteMany();
   await prisma.branch.deleteMany();
-  await prisma.review.deleteMany();
+  // await prisma.review.deleteMany();
 
-  const categories = await Promise.all([
-    prisma.category.create({ data: { name: "Dresses", slug: "dresses" } }),
-    prisma.category.create({
-      data: { name: "Accessories and Bags", slug: "accessories-and-bags" },
-    }),
-    prisma.category.create({ data: { name: "Kiddies", slug: "kiddies" } }),
-  ]);
+  // const categories = await Promise.all([
+  //   prisma.category.create({ data: { name: "Dresses", slug: "dresses" } }),
+  //   prisma.category.create({
+  //     data: { name: "Accessories and Bags", slug: "accessories-and-bags" },
+  //   }),
+  //   prisma.category.create({ data: { name: "Kiddies", slug: "kiddies" } }),
+  // ]);
 
-  const categoryLookup = new Map(categories.map((category) => [category.name, category]));
-  const importedInstagramItems = getInstagramSeedData().flatMap(({ category, urls }) => {
-    const categoryRecord = categoryLookup.get(category);
-    if (!categoryRecord) {
-      return [];
-    }
+  // const categoryLookup = new Map(categories.map((category) => [category.name, category]));
+  // const importedInstagramItems = getInstagramSeedData().flatMap(({ category, urls }) => {
+  //   const categoryRecord = categoryLookup.get(category);
+  //   if (!categoryRecord) {
+  //     return [];
+  //   }
 
-    return Array.from(new Set(urls)).map((url) => ({
-      name: category,
-      categoryId: categoryRecord.id,
-      imageFileId: null,
-      imageFileName: null,
-      instagramReelUrl: url,
-      published: true,
-    }));
-  });
+  //   return Array.from(new Set(urls)).map((url) => ({
+  //     name: category,
+  //     categoryId: categoryRecord.id,
+  //     imageFileId: null,
+  //     imageFileName: null,
+  //     instagramReelUrl: url,
+  //     published: true,
+  //   }));
+  // });
 
-  if (importedInstagramItems.length > 0) {
-    await prisma.collectionItem.createMany({ data: importedInstagramItems });
-  }
+  // if (importedInstagramItems.length > 0) {
+  //   await prisma.collectionItem.createMany({ data: importedInstagramItems });
+  // }
 
   await prisma.branch.createMany({
     data: [
@@ -182,48 +182,48 @@ async function main() {
     ],
   });
 
-  await prisma.review.createMany({
-    data: [
-      {
-        authorName: "Jennifer L.",
-        rating: 5,
-        content:
-          "Viva La Viv has become my go-to boutique. The quality of every item is outstanding and the styling advice is invaluable.",
-        sortOrder: 2,
-      },
-      {
-        authorName: "Amanda K.",
-        rating: 5,
-        content:
-          "Beautiful boutique with a warm atmosphere. The collections are always on-trend yet timeless.",
-        sortOrder: 4,
-      },
-      {
-        authorName: "Rachel T.",
-        rating: 5,
-        content:
-          "From the moment I walked in, I felt welcomed. The personal styling session was worth every minute.",
-        sortOrder: 5,
-      },
-    ],
-  });
+  // await prisma.review.createMany({
+  //   data: [
+  //     {
+  //       authorName: "Jennifer L.",
+  //       rating: 5,
+  //       content:
+  //         "Viva La Viv has become my go-to boutique. The quality of every item is outstanding and the styling advice is invaluable.",
+  //       sortOrder: 2,
+  //     },
+  //     {
+  //       authorName: "Amanda K.",
+  //       rating: 5,
+  //       content:
+  //         "Beautiful boutique with a warm atmosphere. The collections are always on-trend yet timeless.",
+  //       sortOrder: 4,
+  //     },
+  //     {
+  //       authorName: "Rachel T.",
+  //       rating: 5,
+  //       content:
+  //         "From the moment I walked in, I felt welcomed. The personal styling session was worth every minute.",
+  //       sortOrder: 5,
+  //     },
+  //   ],
+  // });
 
-  const adminEmail = process.env.ADMIN_EMAIL ?? "admin@vivlavivboutique.com";
-  const adminPassword = process.env.ADMIN_PASSWORD ?? "admin001";
-  const hashed = await bcrypt.hash(adminPassword, 10);
+  // const adminEmail = process.env.ADMIN_EMAIL ?? "admin@vivlavivboutique.com";
+  // const adminPassword = process.env.ADMIN_PASSWORD ?? "admin001";
+  // const hashed = await bcrypt.hash(adminPassword, 10);
 
-  await prisma.user.upsert({
-    where: { email: adminEmail },
-    update: {
-      name: "Administrator",
-      password: hashed,
-    },
-    create: {
-      email: adminEmail,
-      name: "Administrator",
-      password: hashed,
-    },
-  });
+  // await prisma.user.upsert({
+  //   where: { email: adminEmail },
+  //   update: {
+  //     name: "Administrator",
+  //     password: hashed,
+  //   },
+  //   create: {
+  //     email: adminEmail,
+  //     name: "Administrator",
+  //     password: hashed,
+  //   },
+  // });
 
   console.log("Seed data created successfully.");
 }

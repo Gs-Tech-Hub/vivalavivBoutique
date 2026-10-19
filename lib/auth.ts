@@ -5,17 +5,6 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { compare } from "bcryptjs";
 
-const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL ?? "admin@vivalaviv.com").toLowerCase();
-
-function getAllowedAdminEmails(): string[] {
-  const envEmails = (process.env.ALLOWED_ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean);
-
-  return Array.from(new Set([...envEmails, DEFAULT_ADMIN_EMAIL]));
-}
-
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   providers: [
@@ -40,14 +29,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const email = emailInput.toLowerCase();
-        const allowedEmails = getAllowedAdminEmails();
-        console.log("[auth] credentials authorize allowed emails", allowedEmails);
-
-        if (!allowedEmails.includes(email)) {
-          console.log("[auth] credentials authorize email not allowed", { email });
-          return null;
-        }
-
         const user = await prisma.user.findUnique({
           where: { email },
         });
@@ -81,10 +62,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ user }) {
       const email = user.email?.toLowerCase();
-      const allowed = getAllowedAdminEmails();
-      console.log("[auth] signIn callback", { email, allowed });
       if (!email) return false;
-      return allowed.includes(email);
+
+      const databaseUser = await prisma.user.findUnique({
+        where: { email },
+        select: { password: true },
+      });
+      return Boolean(databaseUser?.password);
     },
     async session({ session, token, user }) {
       const userId = user?.id ?? token?.sub ?? token?.id ?? token?.userId;
@@ -123,8 +107,12 @@ export async function requireAdminSession() {
   }
 
   const email = session.user.email.toLowerCase();
-  if (!getAllowedAdminEmails().includes(email)) {
-    console.log("[auth] requireAdminSession email not allowed", { email });
+  const databaseUser = await prisma.user.findUnique({
+    where: { email },
+    select: { password: true },
+  });
+  if (!databaseUser?.password) {
+    console.log("[auth] requireAdminSession user not found or has no password", { email });
     return null;
   }
 
