@@ -3,6 +3,13 @@ import Brand from "@/components/ui/brand";
 import { auth, signOut } from "@/lib/auth";
 import AdminNav from "@/components/admin/admin-nav";
 
+export const metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default async function AdminLayout({
   children,
 }: {
