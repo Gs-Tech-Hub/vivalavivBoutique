@@ -1,8 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import Brand from "@/components/ui/brand";
+import LocalBusinessSchema from "@/components/local-business-schema";
 import { aboutContent } from "@/lib/content/about";
-import { BRANCH_OPENING_HOURS } from "@/lib/content/branches";
+import {
+  BRANCH_OPENING_HOURS,
+  getBranchDirectory,
+} from "@/lib/content/branches";
 import {
   getCategories,
   getPublishedBranches,
@@ -10,18 +14,13 @@ import {
 } from "@/lib/queries";
 import { getImageUrl } from "@/lib/utils";
 
-export const metadata = {
-  title: "Viv La Viv — Luxury Flagship Boutique",
-  description:
-    "VIV LA VIV luxury fashion boutique. Discover our flagship head office, collections, and boutique locations.",
-};
-
 export default async function SinglePageHome() {
-  const [branches, reviews, categories] = await Promise.all([
+  const [publishedBranches, reviews, categories] = await Promise.all([
     getPublishedBranches(),
     getPublishedReviews(),
     getCategories(),
   ]);
+  const branches = getBranchDirectory(publishedBranches);
   const flagship =
     branches.find((branch) => /head|flagship/i.test(branch.name)) || branches[0];
   const imageUrl = flagship?.imageFileId
@@ -35,6 +34,7 @@ export default async function SinglePageHome() {
 
   return (
     <div className="overflow-hidden bg-brand-ivory text-brand-charcoal">
+      <LocalBusinessSchema branches={branches} />
       <section className="relative isolate min-h-[80vh] overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.85),_transparent_45%),radial-gradient(circle_at_center,_rgba(205,163,73,0.08),_transparent_35%),var(--background-image-marble)]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.65),_transparent_30%)]" />
         <div className="absolute inset-x-0 top-0 h-48 bg-[radial-gradient(circle,_rgba(255,255,255,0.35),transparent_70%)] opacity-80" />
@@ -55,8 +55,14 @@ export default async function SinglePageHome() {
             Established • 2000
           </p>
           <h1 className="mb-6">
+            <span className="sr-only">
+              Viv La Viv Boutique — Ladies’ & Children’s Clothing in Benin City
+            </span>
             <Brand size="xl" />
           </h1>
+          <p className="mx-auto mb-4 max-w-xl text-base text-brand-charcoal md:text-lg">
+            A boutique in Benin City for ladies’ fashion and children’s clothing.
+          </p>
           <p className="mx-auto mb-10 max-w-xl text-xl italic text-brand-muted md:text-2xl">
             Your Fashion Is Your IQ
           </p>
@@ -116,9 +122,10 @@ export default async function SinglePageHome() {
                 <div className="mt-10 overflow-hidden rounded-[2rem] bg-brand-marble">
                   <Image
                     src={imageUrl}
-                    alt={`${flagship?.name || "Flagship"} boutique`}
+                    alt={`${flagship?.name || "Viv La Viv Boutique"} fashion store in Benin City, Edo State`}
                     width={1200}
                     height={900}
+                    sizes="(max-width: 768px) 100vw, 1152px"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -232,7 +239,14 @@ export default async function SinglePageHome() {
                     <article key={branch.id} className="rounded-lg border border-brand-border/60 bg-white/95 p-4">
                       {branchImageUrl ? (
                         <div className="mb-3 h-36 w-full overflow-hidden rounded-lg bg-brand-marble">
-                          <Image src={branchImageUrl} alt={branch.name} width={800} height={480} className="object-cover w-full h-full" />
+                          <Image
+                            src={branchImageUrl}
+                            alt={`${branch.name} boutique in Benin City, Edo State`}
+                            width={800}
+                            height={480}
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            className="object-cover w-full h-full"
+                          />
                         </div>
                       ) : null}
                       <div className="flex items-start justify-between">

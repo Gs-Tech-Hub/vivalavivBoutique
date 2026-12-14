@@ -1,7 +1,10 @@
 export const metadata = {
   title: "Collections",
   description:
-    "Browse Viv La Viv Boutique collections by category — dresses, accessories, and more.",
+    "Shop ladies’ clothing, children’s fashion, dresses, and accessories at Viv La Viv Boutique in Benin City, Edo State.",
+  alternates: {
+    canonical: "/collections",
+  },
 };
 
 import { getCategories, getPublishedCollectionItems } from "@/lib/queries";

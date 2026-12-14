@@ -1,16 +1,22 @@
 export const metadata = {
   title: "Locations",
   description:
-    "Find Viv La Viv Boutique locations, contact details, and directions.",
+    "Visit Viv La Viv Boutique locations in Benin City, Edo State. Find branch addresses, phone details, and directions.",
+  alternates: {
+    canonical: "/locations",
+  },
 };
 
 import Image from "next/image";
-import { BRANCH_OPENING_HOURS } from "@/lib/content/branches";
+import {
+  BRANCH_OPENING_HOURS,
+  getBranchDirectory,
+} from "@/lib/content/branches";
 import { getPublishedBranches } from "@/lib/queries";
 import { getImageUrl } from "@/lib/utils";
 
 export default async function LocationsPage() {
-  const branches = await getPublishedBranches();
+  const branches = getBranchDirectory(await getPublishedBranches());
 
   return (
     <section className="bg-brand-ivory text-brand-charcoal">
@@ -23,17 +29,12 @@ export default async function LocationsPage() {
               Our Locations
             </h1>
             <p className="mt-6 text-lg leading-8 text-brand-muted">
-              Discover each Viva La Viv branch with curated details, directions,
-              and contact information.
+              Discover each Viv La Viv Boutique branch in Benin City with
+              addresses, directions, and contact information.
             </p>
           </div>
 
-          {branches.length === 0 ? (
-            <p className="mt-16 text-center text-brand-muted">
-              Location information coming soon.
-            </p>
-          ) : (
-            <>
+          <>
               <div className="mt-16 rounded-[2rem] border border-brand-border bg-white/90 p-6 shadow-soft">
                 <p className="text-xs uppercase tracking-[0.35em] text-brand-secondary">
                   Jump to branch
@@ -93,9 +94,10 @@ export default async function LocationsPage() {
                           <div className="mt-10 overflow-hidden rounded-[2rem] bg-brand-marble">
                             <Image
                               src={imageUrl}
-                              alt={`${branch.name} boutique`}
+                              alt={`${branch.name} boutique at ${branch.address}`}
                               width={1200}
                               height={800}
+                              sizes="(max-width: 768px) 100vw, 1024px"
                               className="h-full w-full object-cover"
                             />
                           </div>
@@ -175,8 +177,7 @@ export default async function LocationsPage() {
                   );
                 })}
               </div>
-            </>
-          )}
+          </>
         </div>
       </div>
     </section>

@@ -1,18 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import Brand from "@/components/ui/brand";
-import { BRANCH_OPENING_HOURS } from "@/lib/content/branches";
+import {
+  BRANCH_OPENING_HOURS,
+  getBranchDirectory,
+} from "@/lib/content/branches";
 import { getPublishedBranches } from "@/lib/queries";
 import { getImageUrl } from "@/lib/utils";
 
 export const metadata = {
-  title: "Viv La Viv — Luxury Flagship Boutique",
+  title: "Flagship Boutique in Benin City",
   description:
-    "VIV LA VIV luxury fashion boutique. Discover our flagship head office, collections, and boutique locations.",
+    "Visit the Viv La Viv Boutique flagship store in Benin City, Edo State, for curated ladies’ fashion, children’s clothing, and accessories.",
+  alternates: {
+    canonical: "/flagship",
+  },
 };
 
 export default async function FlagShipPage() {
-  const branches = await getPublishedBranches();
+  const branches = getBranchDirectory(await getPublishedBranches());
   const flagship =
     branches.find((branch) => /head|flagship/i.test(branch.name)) || branches[0];
   const imageUrl = flagship?.imageFileId
@@ -34,7 +40,7 @@ export default async function FlagShipPage() {
           <div className="mb-12 flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border border-brand-border/70 bg-white/90 shadow-soft md:h-64 md:w-64">
             <Image
               src="/images/logo.jpeg"
-              alt="VIV LA VIV logo"
+              alt="Viv La Viv Boutique logo"
               width={220}
               height={220}
               className="h-full w-full object-contain p-4"
@@ -106,9 +112,10 @@ export default async function FlagShipPage() {
                 <div className="mt-10 overflow-hidden rounded-[2rem] bg-brand-marble">
                   <Image
                     src={imageUrl}
-                    alt={`${flagship?.name || "Flagship"} boutique`}
+                    alt={`${flagship?.name || "Viv La Viv Boutique"} fashion store in Benin City, Edo State`}
                     width={1200}
                     height={900}
+                    sizes="(max-width: 768px) 100vw, 1152px"
                     className="h-full w-full object-cover"
                   />
                 </div>

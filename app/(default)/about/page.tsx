@@ -1,7 +1,10 @@
 export const metadata = {
   title: "About",
   description:
-    "Learn about Viv La Viv Boutique — our story, values, and commitment to curated fashion.",
+    "Learn about Viv La Viv Boutique in Benin City, Edo State, and our commitment to quality ladies’ fashion and children’s clothing.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 import Brand from "@/components/ui/brand";

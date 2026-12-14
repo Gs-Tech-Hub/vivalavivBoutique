@@ -8,6 +8,7 @@ import {
 
 import Header from "@/components/ui/header";
 import WhatsAppButton from "@/components/ui/whatsapp-button";
+import { getSiteUrl } from "@/lib/seo";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -31,12 +32,7 @@ const greatVibes = Great_Vibes({
 });
 
 export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      process.env.URL ||
-      process.env.DEPLOY_PRIME_URL ||
-      "http://localhost:3000",
-  ),
+  metadataBase: new URL(getSiteUrl()),
   robots: {
     index: true,
     follow: true,

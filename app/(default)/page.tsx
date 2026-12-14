@@ -1,9 +1,20 @@
 import SinglePageHome from "@/components/single";
 
 export const metadata = {
-  title: "Viv La Viv — Home",
+  title: {
+    absolute: "Viv La Viv Boutique | Ladies’ & Children’s Clothing in Benin City",
+  },
   description:
-    "Viv La Viv boutique — luxury fashion, flagship, locations, and collections.",
+    "Shop stylish ladies’ fashion and children’s clothing at Viv La Viv Boutique in Benin City, Edo State. Discover quality, comfort and great styles.",
+  keywords: [
+    "boutique in Benin City",
+    "ladies’ clothing store in Benin City",
+    "children’s clothing in Benin City",
+    "fashion store in Benin City",
+  ],
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export default async function Home() {

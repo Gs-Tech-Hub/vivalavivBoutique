@@ -7,6 +7,7 @@ import {
 
 type CollectionMediaProps = {
   name: string;
+  categoryName: string;
   imageFileId?: string | null;
   instagramReelUrl?: string | null;
   tiktokReelUrl?: string | null;
@@ -14,6 +15,7 @@ type CollectionMediaProps = {
 
 export default function CollectionMedia({
   name,
+  categoryName,
   imageFileId,
   instagramReelUrl,
   tiktokReelUrl,
@@ -49,7 +51,7 @@ export default function CollectionMedia({
   return imageUrl ? (
     <Image
       src={imageUrl}
-      alt={name}
+      alt={`${name}, ${categoryName} from Viv La Viv Boutique in Benin City`}
       fill
       className="object-cover transition duration-500 group-hover:scale-100 scale-95"
       sizes="(max-width: 768px) 100vw, 33vw"

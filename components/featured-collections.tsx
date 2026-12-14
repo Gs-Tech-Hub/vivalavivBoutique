@@ -55,6 +55,7 @@ export default async function FeaturedCollections() {
                   <div className="relative aspect-[4/5] overflow-hidden bg-brand-marble">
                     <CollectionMedia
                       name={item.name}
+                      categoryName={item.category.name}
                       imageFileId={item.imageFileId}
                       instagramReelUrl={item.instagramReelUrl}
                       tiktokReelUrl={item.tiktokReelUrl}

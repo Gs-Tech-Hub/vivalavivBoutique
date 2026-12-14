@@ -45,7 +45,7 @@ export default function Brand({
   const content = (
     <span className="inline-flex items-center gap-3">
       {showLogo && (
-        <Image src="/images/logo.jpeg" alt="Viv La Viv logo" width={44} height={44} className="object-contain" />
+        <Image src="/images/logo.jpeg" alt="Viv La Viv Boutique logo" width={44} height={44} className="object-contain" />
       )}
       {brandText}
     </span>
