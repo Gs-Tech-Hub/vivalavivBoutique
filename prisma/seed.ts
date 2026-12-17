@@ -81,6 +81,17 @@ function getInstagramSeedData(): InstagramSeedRef[] {
     {
       category: "Kiddies",
       urls: [
+        "https://www.instagram.com/reel/Dg_0MyticGv/",
+        "https://www.instagram.com/reel/Dg_0Fguls2D/",
+        "https://www.instagram.com/reel/Dg_z8HdihBl/",
+        "https://www.instagram.com/reel/Dg_z1l6jWVf/",
+        "https://www.instagram.com/reel/Dg_zw4KjnF6/",
+        "https://www.instagram.com/reel/Dg_ztIklKx2/",
+        "https://www.instagram.com/reel/Dg_zpDKDycH/",
+        "https://www.instagram.com/reel/Dg_zkw9FHzU/",
+        "https://www.instagram.com/reel/Dg_zb1Rla4M/",
+        "https://www.instagram.com/reel/Dg_zW39jRXH/",
+        "https://www.instagram.com/reel/Dg_zSH1j77W/",
         "https://www.instagram.com/reel/DaaZAfZIcoP/?stkn=Mm90eThpd3ZyaGZo",
         "https://www.instagram.com/reel/DaaUw1JICF4/?stkn=NGlzc25lNWphZG83",
         "https://www.instagram.com/reel/DaZyDltIoA6/?stkn=c3I2ZW9qZjYzMzlo",
@@ -143,7 +154,7 @@ async function main() {
   // }
 
   await prisma.branch.createMany({
-    data: BRANCH_DIRECTORY.map(({ id, ...branch }) => branch),
+    data: BRANCH_DIRECTORY,
   });
 
   // await prisma.review.createMany({

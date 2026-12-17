@@ -3,10 +3,7 @@ import Link from "next/link";
 import Brand from "@/components/ui/brand";
 import LocalBusinessSchema from "@/components/local-business-schema";
 import { aboutContent } from "@/lib/content/about";
-import {
-  BRANCH_OPENING_HOURS,
-  getBranchDirectory,
-} from "@/lib/content/branches";
+import { getBranchDirectory } from "@/lib/content/branches";
 import {
   getCategories,
   getPublishedBranches,
@@ -146,7 +143,7 @@ export default async function SinglePageHome() {
                       Opening Hours
                     </p>
                     <p className="mt-3 text-base text-brand-charcoal">
-                      {BRANCH_OPENING_HOURS}
+                      {flagship?.openingHours || "Opening hours unavailable"}
                     </p>
                   </div>
                   <div>
@@ -266,7 +263,7 @@ export default async function SinglePageHome() {
                         </div>
                         <div>
                           <dt className="font-semibold text-brand-charcoal">Opening Hours</dt>
-                          <dd>{BRANCH_OPENING_HOURS}</dd>
+                          <dd>{branch.openingHours}</dd>
                         </div>
                         <div>
                           <dt className="font-semibold text-brand-charcoal">Phone</dt>

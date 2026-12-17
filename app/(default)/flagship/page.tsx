@@ -1,10 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Brand from "@/components/ui/brand";
-import {
-  BRANCH_OPENING_HOURS,
-  getBranchDirectory,
-} from "@/lib/content/branches";
+import { getBranchDirectory } from "@/lib/content/branches";
 import { getPublishedBranches } from "@/lib/queries";
 import { getImageUrl } from "@/lib/utils";
 
@@ -136,7 +133,7 @@ export default async function FlagShipPage() {
                       Opening Hours
                     </p>
                     <p className="mt-3 text-base text-brand-charcoal">
-                      {BRANCH_OPENING_HOURS}
+                      {flagship?.openingHours || "Opening hours unavailable"}
                     </p>
                   </div>
                   <div>

@@ -1,31 +1,10 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { ZodError } from "zod";
 import { requireAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getInstagramReelEmbedUrl, getTikTokEmbedUrl } from "@/lib/utils";
+import { collectionItemSchema } from "@/lib/collection-item-schema";
 
 export const runtime = "nodejs";
-
-const createCollectionSchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
-  description: z.string().trim().optional(),
-  price: z.union([z.string(), z.number()]).optional(),
-  categoryId: z.string().min(1, "Category is required"),
-  imageFileId: z.string().optional(),
-  imageFileName: z.string().optional(),
-  instagramReelUrl: z
-    .string()
-    .trim()
-    .optional()
-    .or(z.literal(""))
-    .refine((value) => !value || getInstagramReelEmbedUrl(value), "Enter a valid Instagram Reel URL"),
-  tiktokReelUrl: z
-    .string()
-    .trim()
-    .optional()
-    .or(z.literal(""))
-    .refine((value) => !value || getTikTokEmbedUrl(value), "Enter a valid TikTok video URL"),
-});
 
 export async function GET() {
   const session = await requireAdminSession();
@@ -49,7 +28,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = createCollectionSchema.parse(body);
+    const parsed = collectionItemSchema.parse(body);
 
     const category = await prisma.category.findUnique({
       where: { id: parsed.categoryId },
@@ -75,7 +54,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(item, { status: 201 });
   } catch (error) {
-    if (error instanceof z.ZodError) {
+    if (error instanceof ZodError) {
       return NextResponse.json({ error: error.issues[0].message }, { status: 400 });
     }
     return NextResponse.json({ error: "Failed to create collection item" }, { status: 500 });

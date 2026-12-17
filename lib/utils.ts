@@ -17,12 +17,12 @@ export function formatPrice(price: number | string | null | undefined) {
     return null;
   }
 
-  // Format currency in Nigerian Naira with no decimal places
+  // Keep fractional naira prices visible instead of rounding them.
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(amount);
 }
 
@@ -81,8 +81,11 @@ export function getInstagramReelEmbedUrl(url?: string | null) {
       return null;
     }
 
-    const match = parsed.pathname.match(/^\/reels?\/([^/]+)/i);
-    return match ? `https://www.instagram.com/reel/${match[1]}/embed` : null;
+    const match = parsed.pathname.match(/^\/(reels?|p)\/([^/]+)/i);
+    if (!match) return null;
+
+    const path = match[1].toLowerCase() === "p" ? "p" : "reel";
+    return `https://www.instagram.com/${path}/${match[2]}/embed`;
   } catch {
     return null;
   }

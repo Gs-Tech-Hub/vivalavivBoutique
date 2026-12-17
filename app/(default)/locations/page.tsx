@@ -8,10 +8,7 @@ export const metadata = {
 };
 
 import Image from "next/image";
-import {
-  BRANCH_OPENING_HOURS,
-  getBranchDirectory,
-} from "@/lib/content/branches";
+import { getBranchDirectory } from "@/lib/content/branches";
 import { getPublishedBranches } from "@/lib/queries";
 import { getImageUrl } from "@/lib/utils";
 
@@ -118,7 +115,7 @@ export default async function LocationsPage() {
                                 Opening Hours
                               </p>
                               <p className="mt-3 text-base text-brand-charcoal">
-                                {BRANCH_OPENING_HOURS}
+                                {branch.openingHours}
                               </p>
                             </div>
                             <div>

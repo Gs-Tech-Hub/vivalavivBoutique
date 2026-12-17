@@ -27,7 +27,7 @@ export default function CollectionMedia({
     return (
       <iframe
         src={instagramEmbedUrl}
-        title={`${name} Instagram Reel`}
+        title={`${name} Instagram post or Reel`}
         className="pointer-events-none h-full w-full border-0"
         loading="lazy"
         referrerPolicy="no-referrer"

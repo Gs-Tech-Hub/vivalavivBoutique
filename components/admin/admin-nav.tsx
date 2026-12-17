@@ -7,6 +7,7 @@ const navLinks = [
   { href: "/admin", label: "Dashboard", exact: true },
   { href: "/admin/categories", label: "Categories", exact: false },
   { href: "/admin/collections", label: "Collections", exact: false },
+  { href: "/admin/orders", label: "Orders", exact: false },
 ];
 
 export default function AdminNav() {

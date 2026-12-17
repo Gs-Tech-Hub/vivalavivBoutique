@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatPrice, getImageUrl } from "@/lib/utils";
+import CollectionForm from "@/components/admin/collection-form";
 
 type CollectionItem = {
   id: string;
@@ -11,13 +12,43 @@ type CollectionItem = {
   description: string | null;
   price: string | null;
   imageFileId: string | null;
+  imageFileName: string | null;
+  instagramReelUrl: string | null;
+  tiktokReelUrl: string | null;
+  categoryId: string;
   category: { name: string };
 };
 
-export default function CollectionList({ items }: { items: CollectionItem[] }) {
+type Category = {
+  id: string;
+  name: string;
+};
+
+export default function CollectionList({
+  items,
+  categories,
+  initialEditingId,
+}: {
+  items: CollectionItem[];
+  categories: Category[];
+  initialEditingId?: string;
+}) {
   const router = useRouter();
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(
+    initialEditingId ?? null,
+  );
   const [error, setError] = useState("");
+  const editingItemRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (editingId) {
+      editingItemRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }, [editingId]);
 
   async function handleDelete(id: string) {
     if (!confirm("Delete this collection item?")) return;
@@ -57,32 +88,74 @@ export default function CollectionList({ items }: { items: CollectionItem[] }) {
         return (
           <div
             key={item.id}
-            className="card-luxury flex items-center gap-4 p-4"
+            ref={editingId === item.id ? editingItemRef : null}
+            className={`space-y-3 rounded-xl transition duration-300 ${
+              editingId === item.id
+                ? "bg-brand-secondary/10 ring-2 ring-brand-secondary ring-offset-2"
+                : ""
+            }`}
           >
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-marble">
-              {imageUrl ? (
-                <Image src={imageUrl} alt={item.name} fill className="object-cover" />
-              ) : (
-                <div className="flex h-full items-center justify-center text-xs text-brand-muted">
-                  —
-                </div>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium text-brand-charcoal">{item.name}</p>
-              <p className="text-xs text-brand-muted">
-                {item.category.name}
-                {formatPrice(item.price) ? ` · ${formatPrice(item.price)}` : ""}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleDelete(item.id)}
-              disabled={deletingId === item.id}
-              className="text-sm text-brand-primary transition hover:text-red-800 disabled:opacity-50"
+            <div
+              className={`card-luxury flex items-center gap-4 border p-4 transition duration-300 ${
+                editingId === item.id
+                  ? "border-brand-secondary bg-brand-secondary/10 shadow-luxury"
+                  : "border-transparent"
+              }`}
             >
-              {deletingId === item.id ? "Deleting..." : "Delete"}
-            </button>
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-brand-marble">
+                {imageUrl ? (
+                  <Image src={imageUrl} alt={item.name} fill className="object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-xs text-brand-muted">
+                    —
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-brand-charcoal">{item.name}</p>
+                <p className="text-xs text-brand-muted">
+                  {item.category.name}
+                  {formatPrice(item.price) ? ` · ${formatPrice(item.price)}` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditingId((currentId) =>
+                    currentId === item.id ? null : item.id,
+                  )
+                }
+                className={`text-sm font-medium transition ${
+                  editingId === item.id
+                    ? "text-brand-primary"
+                    : "text-brand-secondary hover:text-brand-charcoal"
+                }`}
+              >
+                {editingId === item.id ? "Close" : "Edit"}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(item.id)}
+                disabled={deletingId === item.id}
+                className="text-sm text-brand-primary transition hover:text-red-800 disabled:opacity-50"
+              >
+                {deletingId === item.id ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+            {editingId === item.id && (
+              <>
+                <p className="px-3 text-xs font-semibold uppercase tracking-[0.18em] text-brand-primary">
+                  Editing this item: {item.name}
+                </p>
+                <CollectionForm
+                  key={item.id}
+                  categories={categories}
+                  item={item}
+                  onCancel={() => setEditingId(null)}
+                  onComplete={() => setEditingId(null)}
+                />
+              </>
+            )}
           </div>
         );
       })}

@@ -44,6 +44,19 @@ yarn dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Online payments
+
+The collections page supports a multi-item cart and Flutterwave hosted checkout.
+Set `FLW_SECRET_KEY` in the server environment and configure `NEXT_PUBLIC_SITE_URL`
+to the public site URL so Flutterwave can return to the payment callback. Never
+expose the Flutterwave secret key as a `NEXT_PUBLIC_` variable. Apply the payment
+order migrations with `pnpm db:migrate` locally or `pnpm exec prisma migrate deploy`
+when deploying. Checkout collects email, phone number, and shipping address. Admins
+can review, filter/sort, and paginate orders from the Orders page; mark successful
+orders delivered, archive and restore orders, or permanently delete them. Order
+lines link back to collection items while retaining their purchase-time names and
+prices.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 [API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.

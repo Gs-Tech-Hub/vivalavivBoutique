@@ -8,11 +8,16 @@ import CollectionForm from "@/components/admin/collection-form";
 import CollectionList from "@/components/admin/collection-list";
 import { redirect } from "next/navigation";
 
-export default async function AdminCollectionsPage() {
+export default async function AdminCollectionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>;
+}) {
   const session = await auth();
   if (!session?.user) {
     redirect("/admin/login");
   }
+  const { edit } = await searchParams;
 
   const [categories, items] = await Promise.all([
     getAdminCategories(),
@@ -37,7 +42,11 @@ export default async function AdminCollectionsPage() {
       </div>
 
       <CollectionForm categories={categories} />
-      <CollectionList items={serializedItems} />
+      <CollectionList
+        items={serializedItems}
+        categories={categories}
+        initialEditingId={edit}
+      />
     </div>
   );
 }

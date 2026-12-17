@@ -7,6 +7,8 @@ export const metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+
 import { getCategories, getPublishedCollectionItems } from "@/lib/queries";
 import CollectionsGrid from "@/components/collections-grid";
 
