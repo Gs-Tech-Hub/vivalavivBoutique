@@ -9,19 +9,28 @@ export const metadata = {
 
 export const dynamic = "force-dynamic";
 
-import { getCategories, getPublishedCollectionItems } from "@/lib/queries";
+import {
+  getCategories,
+  getPublishedBranches,
+  getPublishedCollectionItems,
+} from "@/lib/queries";
+import { getBranchDirectory } from "@/lib/content/branches";
 import CollectionsGrid from "@/components/collections-grid";
 
 export default async function CollectionsPage() {
-  const [categories, items] = await Promise.all([
+  const [categories, items, publishedBranches] = await Promise.all([
     getCategories(),
     getPublishedCollectionItems(),
+    getPublishedBranches(),
   ]);
 
   const serializedItems = items.map((item) => ({
     ...item,
     price: item.price?.toString() ?? null,
   }));
+  const pickupLocations = getBranchDirectory(publishedBranches).map(
+    ({ id, name, address }) => ({ id, name, address }),
+  );
 
   return (
     <section>
@@ -49,7 +58,11 @@ export default async function CollectionsPage() {
           </div>
 
           <div className="mt-16">
-            <CollectionsGrid categories={categories} items={serializedItems} />
+            <CollectionsGrid
+              categories={categories}
+              items={serializedItems}
+              pickupLocations={pickupLocations}
+            />
           </div>
         </div>
       </div>

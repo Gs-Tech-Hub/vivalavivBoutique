@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatPrice, getCollectionDescription } from "@/lib/utils";
+import { getShippingQuote, NIGERIAN_STATES } from "@/lib/shipping";
 import CollectionMedia from "@/components/collection-media";
 
 const CART_STORAGE_KEY = "vivlaviv-collections-cart";
+const ITEMS_PER_PAGE = 10;
 
 type Category = {
   id: string;
@@ -24,20 +26,37 @@ type CollectionItem = {
   category: Category;
 };
 
+type PickupLocation = {
+  id: string;
+  name: string;
+  address: string;
+};
+
 export default function CollectionsGrid({
   categories,
   items,
+  pickupLocations,
 }: {
   categories: Category[];
   items: CollectionItem[];
+  pickupLocations: PickupLocation[];
 }) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [currentPage, setCurrentPage] = useState(1);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartLoaded, setCartLoaded] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "pickup">(
+    "delivery",
+  );
+  const [pickupLocationId, setPickupLocationId] = useState(
+    pickupLocations[0]?.id ?? "",
+  );
   const [checkoutError, setCheckoutError] = useState("");
   const [checkingOut, setCheckingOut] = useState(false);
   const cartCountRef = useRef(0);
@@ -48,13 +67,25 @@ export default function CollectionsGrid({
     if (activeCategory === "all") return items;
     return items.filter((item) => item.categoryId === activeCategory);
   }, [activeCategory, items]);
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const visibleItems = filteredItems.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE,
+  );
+  const shippingQuote =
+    deliveryMethod === "pickup"
+      ? getShippingQuote({ method: "pickup" })
+      : city.trim() && state
+        ? getShippingQuote({ method: "delivery", city, state })
+        : null;
 
   const cartItems = items.filter((item) => cart[item.id] > 0);
-  const cartTotal = cartItems.reduce(
+  const cartSubtotal = cartItems.reduce(
     (total, item) =>
       total + Math.round(Number(item.price) * 100) * cart[item.id],
     0,
   ) / 100;
+  const cartTotal = cartSubtotal + (shippingQuote?.fee ?? 0);
   const cartCount = cartItems.reduce((total, item) => total + cart[item.id], 0);
   cartCountRef.current = cartCount;
 
@@ -176,7 +207,10 @@ export default function CollectionsGrid({
         body: JSON.stringify({
           email,
           phone,
-          shippingAddress,
+          delivery:
+            deliveryMethod === "pickup"
+              ? { method: "pickup", pickupLocationId }
+              : { method: "delivery", shippingAddress, city, state },
           items: cartItems.map((item) => ({
             id: item.id,
             quantity: cart[item.id],
@@ -219,7 +253,10 @@ export default function CollectionsGrid({
       <div className="mb-12 flex flex-wrap justify-center gap-2">
         <button
           type="button"
-          onClick={() => setActiveCategory("all")}
+          onClick={() => {
+            setActiveCategory("all");
+            setCurrentPage(1);
+          }}
           className={`px-4 py-2 text-xs uppercase tracking-[0.2em] transition duration-300 ${
             activeCategory === "all"
               ? "bg-brand-primary text-white"
@@ -232,7 +269,10 @@ export default function CollectionsGrid({
           <button
             key={category.id}
             type="button"
-            onClick={() => setActiveCategory(category.id)}
+            onClick={() => {
+              setActiveCategory(category.id);
+              setCurrentPage(1);
+            }}
             className={`px-4 py-2 text-xs uppercase tracking-[0.2em] transition duration-300 ${
               activeCategory === category.id
                 ? "bg-brand-primary text-white"
@@ -250,7 +290,7 @@ export default function CollectionsGrid({
         </p>
       ) : (
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredItems.map((item, index) => {
+          {visibleItems.map((item, index) => {
             const description = getCollectionDescription(
               item.description,
               item.category.name,
@@ -342,6 +382,38 @@ export default function CollectionsGrid({
         </div>
       )}
 
+      {filteredItems.length > ITEMS_PER_PAGE && (
+        <nav
+          aria-label="Collection item pages"
+          className="mt-10 flex items-center justify-between gap-4"
+        >
+          <button
+            type="button"
+            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            disabled={currentPage === 1}
+            className="btn btn-secondary disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span aria-live="polite" className="text-sm text-brand-muted">
+            Page {currentPage} of {totalPages} · Showing{" "}
+            {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
+            {Math.min(currentPage * ITEMS_PER_PAGE, filteredItems.length)} of{" "}
+            {filteredItems.length}
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              setCurrentPage((page) => Math.min(totalPages, page + 1))
+            }
+            disabled={currentPage === totalPages}
+            className="btn btn-secondary disabled:opacity-50"
+          >
+            Next
+          </button>
+        </nav>
+      )}
+
       {cartCount > 0 && (
         <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm">
           {cartOpen && (
@@ -412,12 +484,61 @@ export default function CollectionsGrid({
                 ))}
               </ul>
 
-              <p className="mt-3 flex justify-between border-t border-brand-border pt-3 font-medium text-brand-charcoal">
-                <span>Total</span>
-                <span>{formatPrice(cartTotal)}</span>
-              </p>
+              <div className="mt-3 space-y-2 border-t border-brand-border pt-3 text-sm text-brand-charcoal">
+                <p className="flex justify-between">
+                  <span>Items</span>
+                  <span>{formatPrice(cartSubtotal)}</span>
+                </p>
+                <p className="flex justify-between">
+                  <span>Shipping</span>
+                  <span>
+                    {shippingQuote
+                      ? formatPrice(shippingQuote.fee)
+                      : "Enter destination"}
+                  </span>
+                </p>
+                {shippingQuote && (
+                  <p className="text-xs text-brand-muted">
+                    Estimated delivery: {shippingQuote.estimate}
+                  </p>
+                )}
+                <p className="flex justify-between border-t border-brand-border pt-2 font-medium">
+                  <span>Total</span>
+                  <span>{formatPrice(cartTotal)}</span>
+                </p>
+              </div>
 
               <form onSubmit={handleCheckout} className="mt-4">
+                <fieldset>
+                  <legend className="mb-2 text-sm text-brand-muted">
+                    Delivery method
+                  </legend>
+                  <div className="flex flex-wrap gap-4 text-sm text-brand-charcoal">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="delivery-method"
+                        value="delivery"
+                        checked={deliveryMethod === "delivery"}
+                        onChange={() => setDeliveryMethod("delivery")}
+                      />
+                      Ship to me
+                    </label>
+                    {pickupLocations.length > 0 && (
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="delivery-method"
+                          value="pickup"
+                          checked={deliveryMethod === "pickup"}
+                          onChange={() => setDeliveryMethod("pickup")}
+                        />
+                        Pick up in store (free)
+                      </label>
+                    )}
+                  </div>
+                </fieldset>
+
                 <label
                   htmlFor="checkout-email"
                   className="mb-1 block text-sm text-brand-muted"
@@ -454,24 +575,87 @@ export default function CollectionsGrid({
                   className="form-input w-full"
                   placeholder="+234 800 000 0000"
                 />
-                <label
-                  htmlFor="checkout-shipping-address"
-                  className="mb-1 mt-3 block text-sm text-brand-muted"
-                >
-                  Shipping address
-                </label>
-                <textarea
-                  id="checkout-shipping-address"
-                  autoComplete="shipping street-address"
-                  required
-                  minLength={5}
-                  maxLength={500}
-                  value={shippingAddress}
-                  onChange={(event) => setShippingAddress(event.target.value)}
-                  className="form-textarea w-full"
-                  rows={3}
-                  placeholder="Street address, area, city, state"
-                />
+                {deliveryMethod === "delivery" ? (
+                  <>
+                    <label
+                      htmlFor="checkout-shipping-address"
+                      className="mb-1 mt-3 block text-sm text-brand-muted"
+                    >
+                      Street address and area
+                    </label>
+                    <textarea
+                      id="checkout-shipping-address"
+                      autoComplete="shipping street-address"
+                      required
+                      minLength={5}
+                      maxLength={500}
+                      value={shippingAddress}
+                      onChange={(event) => setShippingAddress(event.target.value)}
+                      className="form-textarea w-full"
+                      rows={3}
+                      placeholder="Street address and area"
+                    />
+                    <label
+                      htmlFor="checkout-city"
+                      className="mb-1 mt-3 block text-sm text-brand-muted"
+                    >
+                      City
+                    </label>
+                    <input
+                      id="checkout-city"
+                      autoComplete="address-level2"
+                      required
+                      maxLength={100}
+                      value={city}
+                      onChange={(event) => setCity(event.target.value)}
+                      className="form-input w-full"
+                      placeholder="e.g. Benin City"
+                    />
+                    <label
+                      htmlFor="checkout-state"
+                      className="mb-1 mt-3 block text-sm text-brand-muted"
+                    >
+                      State
+                    </label>
+                    <select
+                      id="checkout-state"
+                      autoComplete="address-level1"
+                      required
+                      value={state}
+                      onChange={(event) => setState(event.target.value)}
+                      className="form-select w-full"
+                    >
+                      <option value="">Select a state</option>
+                      {NIGERIAN_STATES.map((stateName) => (
+                        <option key={stateName} value={stateName}>
+                          {stateName}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                ) : (
+                  <>
+                    <label
+                      htmlFor="checkout-pickup-location"
+                      className="mb-1 mt-3 block text-sm text-brand-muted"
+                    >
+                      Pick-up location
+                    </label>
+                    <select
+                      id="checkout-pickup-location"
+                      required
+                      value={pickupLocationId}
+                      onChange={(event) => setPickupLocationId(event.target.value)}
+                      className="form-select w-full"
+                    >
+                      {pickupLocations.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name} — {location.address}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
                 <button
                   type="submit"
                   disabled={checkingOut}
@@ -516,7 +700,10 @@ export default function CollectionsGrid({
                 Cart · {cartCount} {cartCount === 1 ? "item" : "items"}
               </span>
             </span>
-            <span className="text-sm font-semibold">{formatPrice(cartTotal)}</span>
+            <span className="text-sm font-semibold">
+              {formatPrice(cartSubtotal)}
+              {shippingQuote ? ` + ${formatPrice(shippingQuote.fee)} delivery` : ""}
+            </span>
           </button>
         </div>
       )}

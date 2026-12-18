@@ -4,6 +4,8 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/seo";
+import { BRANCH_DIRECTORY } from "@/lib/content/branches";
+import { getShippingQuote, NIGERIAN_STATES } from "@/lib/shipping";
 
 export const runtime = "nodejs";
 
@@ -15,11 +17,18 @@ const checkoutSchema = z.object({
     .min(7, "Enter a valid phone number")
     .max(25, "Phone number is too long")
     .regex(/^[+0-9().\-\s]+$/, "Enter a valid phone number"),
-  shippingAddress: z
-    .string()
-    .trim()
-    .min(5, "Enter a full shipping address")
-    .max(500),
+  delivery: z.discriminatedUnion("method", [
+    z.object({
+      method: z.literal("delivery"),
+      shippingAddress: z.string().trim().min(5, "Enter a full shipping address").max(500),
+      city: z.string().trim().min(1, "Enter your city").max(100),
+      state: z.enum(NIGERIAN_STATES),
+    }),
+    z.object({
+      method: z.literal("pickup"),
+      pickupLocationId: z.string().min(1, "Select a pick-up location"),
+    }),
+  ]),
   items: z
     .array(
       z.object({
@@ -54,6 +63,41 @@ export async function POST(request: Request) {
         ? error.issues[0]?.message ?? "Invalid checkout details"
         : "Invalid checkout details";
     return NextResponse.json({ error: message }, { status: 400 });
+  }
+
+  let shippingAddress: string;
+  let deliveryMethod: "delivery" | "pickup";
+  let quote: ReturnType<typeof getShippingQuote>;
+  if ("pickupLocationId" in parsed.delivery) {
+    deliveryMethod = "pickup";
+    const pickupLocationId = parsed.delivery.pickupLocationId;
+    const databaseLocation = await prisma.branch.findUnique({
+      where: { id: pickupLocationId },
+    });
+    const location =
+      databaseLocation?.published
+        ? databaseLocation
+        : databaseLocation
+          ? null
+          : BRANCH_DIRECTORY.find(
+              (branch) => branch.id === pickupLocationId,
+            );
+    if (!location) {
+      return NextResponse.json(
+        { error: "That pick-up location is no longer available." },
+        { status: 400 },
+      );
+    }
+    shippingAddress = `${location.name} — ${location.address}`;
+    quote = getShippingQuote({ method: "pickup" });
+  } else {
+    deliveryMethod = "delivery";
+    shippingAddress = `${parsed.delivery.shippingAddress}, ${parsed.delivery.city}, ${parsed.delivery.state}, Nigeria`;
+    quote = getShippingQuote({
+      method: "delivery",
+      city: parsed.delivery.city,
+      state: parsed.delivery.state,
+    });
   }
 
   const quantities = new Map<string, number>();
@@ -105,10 +149,12 @@ export async function POST(request: Request) {
   const payableItems = orderItems.filter(
     (item): item is NonNullable<typeof item> => item !== null,
   );
-  const amountMinor = payableItems.reduce(
+  const itemsSubtotalMinor = payableItems.reduce(
     (total, item) => total + item.unitPriceMinor * item.quantity,
     0,
   );
+  const shippingFeeMinor = quote.fee * 100;
+  const amountMinor = itemsSubtotalMinor + shippingFeeMinor;
   if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) {
     return NextResponse.json(
       { error: "The checkout total is invalid. Please contact the boutique." },
@@ -123,7 +169,10 @@ export async function POST(request: Request) {
       txRef,
       email: parsed.email,
       phone: parsed.phone,
-      shippingAddress: parsed.shippingAddress,
+      shippingAddress,
+      deliveryMethod,
+      shippingFee: new Prisma.Decimal(quote.fee),
+      shippingEstimate: quote.estimate,
       amount,
       items: {
         create: payableItems.map(

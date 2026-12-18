@@ -75,7 +75,14 @@ export default async function CheckoutResultPage({
                 </li>
               ))}
             </ul>
-            <p className="mt-4 flex justify-between border-t border-brand-border pt-4 font-medium">
+            <p className="mt-4 flex justify-between border-t border-brand-border pt-4 text-sm">
+              <span>
+                {order.deliveryMethod === "pickup" ? "Pick-up" : "Shipping"}
+                {order.shippingEstimate ? ` · ${order.shippingEstimate}` : ""}
+              </span>
+              <span>{formatPrice(order.shippingFee.toString())}</span>
+            </p>
+            <p className="mt-2 flex justify-between font-medium">
               <span>Total</span>
               <span>{formatPrice(order.amount.toString())}</span>
             </p>

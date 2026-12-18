@@ -57,6 +57,13 @@ orders delivered, archive and restore orders, or permanently delete them. Order
 lines link back to collection items while retaining their purchase-time names and
 prices.
 
+The collections page shows up to 20 items per page. Checkout quotes delivery using
+the selected Nigerian state and city: Benin City is ₦3,000 (1–2 business days),
+other destinations outside Northern Nigeria are ₦5,000 (2–5 business days), and
+Northern Nigeria is ₦7,000 (5–7 business days). In-store pickup is free and is
+estimated ready in 1–2 business days. Shipping is recalculated on the server and
+included in the verified payment total.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 [API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.

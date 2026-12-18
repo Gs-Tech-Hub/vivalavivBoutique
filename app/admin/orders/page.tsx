@@ -220,11 +220,25 @@ export default async function AdminOrdersPage({
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-brand-muted">Shipping address</dt>
+                      <dt className="text-brand-muted">
+                        {order.deliveryMethod === "pickup"
+                          ? "Pick-up location"
+                          : "Shipping address"}
+                      </dt>
                       <dd className="mt-1 whitespace-pre-wrap text-brand-charcoal">
                         {order.shippingAddress || "Not provided"}
                       </dd>
                     </div>
+                    {order.shippingEstimate && (
+                      <div>
+                        <dt className="inline text-brand-muted">
+                          Delivery estimate:{" "}
+                        </dt>
+                        <dd className="inline text-brand-charcoal">
+                          {order.shippingEstimate}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                 </section>
 
@@ -233,6 +247,14 @@ export default async function AdminOrdersPage({
                     Payment
                   </h2>
                   <dl className="mt-3 space-y-2 text-sm">
+                    <div>
+                      <dt className="inline text-brand-muted">
+                        Shipping:{" "}
+                      </dt>
+                      <dd className="inline text-brand-charcoal">
+                        {formatPrice(order.shippingFee.toString())}
+                      </dd>
+                    </div>
                     <div>
                       <dt className="inline text-brand-muted">Total: </dt>
                       <dd className="inline font-semibold text-brand-charcoal">
